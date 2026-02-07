@@ -268,11 +268,6 @@ ws://localhost:8000/ws?token=<JWT_TOKEN>
 
 ---
 
-## Resume Bullet
-
-> Implemented a real-time chat application using WebSockets, supporting concurrent users, live notifications, and persistent message storage with FastAPI, React, MongoDB, and Redis.
-
----
 
 ## Potential Extensions
 

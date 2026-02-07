@@ -1,0 +1,64 @@
+version: "3.8"
+
+services:
+  # ─── Backend (FastAPI) ──────────────────────────────────────
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017
+      - MONGO_DB_NAME=chatapp
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - JWT_SECRET=change-this-to-a-random-secret
+    depends_on:
+      - mongodb
+      - redis
+    volumes:
+      - ./backend:/app  # Hot reload in development
+    networks:
+      - chatnet
+
+  # ─── Frontend (React + Vite) ────────────────────────────────
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - chatnet
+
+  # ─── MongoDB ────────────────────────────────────────────────
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - chatnet
+
+  # ─── Redis ──────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - chatnet
+
+volumes:
+  mongo_data:
+  redis_data:
+
+networks:
+  chatnet:
+    driver: bridge
